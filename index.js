@@ -1,4 +1,5 @@
 const { Telegraf, Markup } = require('telegraf');
+const express = require('express');
 const bot = new Telegraf(process.env.BOT_TOKEN);
 
 const ADMIN = 7952793528;
@@ -183,4 +184,21 @@ bot.command("running",(ctx)=>{
   ctx.reply("Running deals");
 });
 
-bot.launch();
+// WEBHOOK SETUP
+const app = express();
+app.use(express.json());
+
+const PORT = process.env.PORT || 3000;
+const DOMAIN = process.env.RAILWAY_PUBLIC_DOMAIN;
+const SECRET_PATH = `/telegraf/${bot.secretPathComponent()}`;
+
+app.post(SECRET_PATH, (req, res) => bot.handleUpdate(req.body, res));
+
+app.get('/', (_req, res) => res.send('Bot is running.'));
+
+app.listen(PORT, async () => {
+  const webhookUrl = `https://${DOMAIN}${SECRET_PATH}`;
+  await bot.telegram.setWebhook(webhookUrl);
+  console.log(`Webhook set to ${webhookUrl}`);
+  console.log(`Server listening on port ${PORT}`);
+});
