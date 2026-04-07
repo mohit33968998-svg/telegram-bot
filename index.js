@@ -52,22 +52,35 @@ bot.action(/c_(.+)/,(ctx)=>{
   ctx.reply("Enter USD Amount (Min $1)");
 });
 
-// AMOUNT
+// AMOUNT + RATE (unified text handler)
 bot.on("text",(ctx)=>{
   let u = users[ctx.from.id];
-  if(!u || u.amount) return;
+  if(!u) return;
 
-  if(!isNaN(ctx.message.text)){
-    u.amount = ctx.message.text;
+  if(!u.amount){
+    if(!isNaN(ctx.message.text)){
+      u.amount = ctx.message.text;
 
-    ctx.reply("Select Chain", Markup.inlineKeyboard([
-      [Markup.button.callback("Any","ch_ANY")],
-      [Markup.button.callback("TRC20","ch_TRC20")],
-      [Markup.button.callback("BEP20","ch_BEP20")],
-      [Markup.button.callback("ERC20","ch_ERC20")],
-      [Markup.button.callback("Polygon","ch_POLY")],
-      [Markup.button.callback("Cancel","cancel")]
-    ]));
+      ctx.reply("Select Chain", Markup.inlineKeyboard([
+        [Markup.button.callback("Any","ch_ANY")],
+        [Markup.button.callback("TRC20","ch_TRC20")],
+        [Markup.button.callback("BEP20","ch_BEP20")],
+        [Markup.button.callback("ERC20","ch_ERC20")],
+        [Markup.button.callback("Polygon","ch_POLY")],
+        [Markup.button.callback("Cancel","cancel")]
+      ]));
+    }
+  } else if(!u.rate){
+    if(!isNaN(ctx.message.text)){
+      u.rate = ctx.message.text;
+
+      ctx.reply("Payment Method", Markup.inlineKeyboard([
+        [Markup.button.callback("UPI","p_UPI")],
+        [Markup.button.callback("Bank","p_Bank")],
+        [Markup.button.callback("IMPS","p_IMPS")],
+        [Markup.button.callback("Cancel","cancel")]
+      ]));
+    }
   }
 });
 
@@ -88,23 +101,6 @@ bot.action(/ch_(.+)/,(ctx)=>{
 bot.action(/f_(.+)/,(ctx)=>{
   users[ctx.from.id].fund = ctx.match[1];
   ctx.reply("Enter Rate (e.g 95)");
-});
-
-// RATE
-bot.on("text",(ctx)=>{
-  let u = users[ctx.from.id];
-  if(!u || u.rate) return;
-
-  if(!isNaN(ctx.message.text)){
-    u.rate = ctx.message.text;
-
-    ctx.reply("Payment Method", Markup.inlineKeyboard([
-      [Markup.button.callback("UPI","p_UPI")],
-      [Markup.button.callback("Bank","p_Bank")],
-      [Markup.button.callback("IMPS","p_IMPS")],
-      [Markup.button.callback("Cancel","cancel")]
-    ]));
-  }
 });
 
 // PAYMENT
