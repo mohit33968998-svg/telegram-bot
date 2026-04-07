@@ -143,7 +143,7 @@ bot.action("post", async (ctx)=>{
 ⭐ #${u.type.toUpperCase()}
 
 ⭐ Crypto: ${u.crypto}
-⭐ Quantity: $${u.amount}
+⭐ Quantity: ${u.amount}
 ⭐ Chain: ${u.chain}
 ⭐ Funds Source: ${u.fund}
 ⭐ Rate: ${u.rate}
@@ -152,10 +152,14 @@ bot.action("post", async (ctx)=>{
 ⭐ DM: @${ctx.from.username}
 `;
 
-  let sent = await bot.telegram.sendMessage(MAIN_GROUP, msg);
-  await bot.telegram.pinChatMessage(MAIN_GROUP, sent.message_id);
-
-  ctx.reply("✅ Posted & Pinned");
+  try {
+    let sent = await bot.telegram.sendMessage(MAIN_GROUP, msg);
+    await bot.telegram.pinChatMessage(MAIN_GROUP, sent.message_id);
+    ctx.reply("✅ Posted & Pinned to the group!");
+  } catch (err) {
+    console.error("Failed to post/pin message to group:", err);
+    ctx.reply("❌ Failed to post to the group. Please check bot permissions and try again.");
+  }
 });
 
 // STATS
@@ -192,13 +196,22 @@ const PORT = process.env.PORT || 3000;
 const DOMAIN = process.env.RAILWAY_PUBLIC_DOMAIN;
 const SECRET_PATH = `/telegraf/${bot.secretPathComponent()}`;
 
-app.post(SECRET_PATH, (req, res) => bot.handleUpdate(req.body, res));
+app.post(SECRET_PATH, (req, res) => {
+  bot.handleUpdate(req.body, res).catch((err) => {
+    console.error("Error handling update:", err);
+    if (!res.headersSent) res.sendStatus(500);
+  });
+});
 
 app.get('/', (_req, res) => res.send('Bot is running.'));
 
 app.listen(PORT, async () => {
   const webhookUrl = `https://${DOMAIN}${SECRET_PATH}`;
-  await bot.telegram.setWebhook(webhookUrl);
-  console.log(`Webhook set to ${webhookUrl}`);
+  try {
+    await bot.telegram.setWebhook(webhookUrl);
+    console.log(`Webhook set to ${webhookUrl}`);
+  } catch (err) {
+    console.error("Failed to set webhook:", err);
+  }
   console.log(`Server listening on port ${PORT}`);
 });
