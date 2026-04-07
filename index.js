@@ -57,9 +57,12 @@ bot.on("text",(ctx)=>{
   let u = users[ctx.from.id];
   if(!u) return;
 
+  const text = ctx.message.text.trim();
+  const num = Number(text);
+
   if(!u.amount){
-    if(!isNaN(ctx.message.text)){
-      u.amount = ctx.message.text;
+    if(text !== "" && !isNaN(num)){
+      u.amount = text;
 
       ctx.reply("Select Chain", Markup.inlineKeyboard([
         [Markup.button.callback("Any","ch_ANY")],
@@ -69,10 +72,12 @@ bot.on("text",(ctx)=>{
         [Markup.button.callback("Polygon","ch_POLY")],
         [Markup.button.callback("Cancel","cancel")]
       ]));
+    } else {
+      ctx.reply("⚠️ Please enter a valid number for the amount.");
     }
   } else if(!u.rate){
-    if(!isNaN(ctx.message.text)){
-      u.rate = ctx.message.text;
+    if(text !== "" && !isNaN(num)){
+      u.rate = text;
 
       ctx.reply("Payment Method", Markup.inlineKeyboard([
         [Markup.button.callback("UPI","p_UPI")],
@@ -80,6 +85,8 @@ bot.on("text",(ctx)=>{
         [Markup.button.callback("IMPS","p_IMPS")],
         [Markup.button.callback("Cancel","cancel")]
       ]));
+    } else {
+      ctx.reply("⚠️ Please enter a valid number for the rate.");
     }
   }
 });
@@ -100,7 +107,7 @@ bot.action(/ch_(.+)/,(ctx)=>{
 // FUNDS
 bot.action(/f_(.+)/,(ctx)=>{
   users[ctx.from.id].fund = ctx.match[1];
-  ctx.reply("Enter Rate (e.g 95)");
+  ctx.reply("Enter Rate (e.g. 90, 92, 95, 100...)");
 });
 
 // PAYMENT
