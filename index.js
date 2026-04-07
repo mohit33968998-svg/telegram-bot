@@ -1,5 +1,5 @@
 const { Telegraf, Markup } = require('telegraf');
-const bot = new Telegraf(process.env.8744075645:AAGr_XYdFs18CpqVp529t011Va6857llBiE);
+const bot = new Telegraf(process.env.BOT_TOKEN);
 
 const ADMIN = 7952793528;
 const MAIN_GROUP = -1003577641778
